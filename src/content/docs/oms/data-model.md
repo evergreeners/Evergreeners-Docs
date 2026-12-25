@@ -129,13 +129,15 @@ Append-only OMS XP ledger (documented in `Evergreeners-web` ADR-0005).
 | `season_id` | `integer` FK → `oms_seasons.id` nullable | Season in which entry was earned/spent |
 | `amount` | `integer` not null | Positive for awards (`+40`, `+100`, `+30`, `+50`), negative for approved reward redemptions |
 | `reason` | `text` not null | `'battle_finish'` · `'battle_win'` · `'battle_judge'` · `'episode'` · `'reward_redemption'` |
-| `source_type` | `text` not null | `'battle'` · `'episode'` · `'redemption'` |
-| `source_id` | `integer` not null | ID of the battle, episode, or redemption request |
+| `battle_id` | `integer` FK → `oms_battles.id` nullable | Set when XP comes from finishing, winning, or judging a battle |
+| `episode_id` | `integer` FK → `oms_episodes.id` nullable | Set when XP comes from a recorded finale episode |
+| `redemption_id` | `integer` FK → `oms_redemption_requests.id` nullable | Set when XP is debited for an admin-approved reward redemption ([#148](https://github.com/evergreeners/Evergreeners-web/issues/148)) |
 | `idempotency_key` | `text` unique not null | e.g. `battle:12:finish:user_abc`, `battle:12:win:user_abc`, `battle:12:judge:user_def`, `episode:3:user_abc`, `redemption:7:approve` |
 | `created_at` | `timestamptz` not null default now | |
 
 :::tip[Ledger invariants]
-- A member's balance is always `COALESCE(SUM(amount), 0)` over `oms_xp_entries` for `user_id`.
+- A `CHECK` constraint enforces that exactly one of `battle_id`, `episode_id`, or `redemption_id` is non-null, giving real PostgreSQL foreign-key integrity instead of a polymorphic `source_id`.
+- `user_id` is indexed so `COALESCE(SUM(amount), 0)` stays fast across seasons.
 - The unique `idempotency_key` ensures saving or re-saving a battle/episode result twice **never pays XP twice**.
 - Pending reward requests do not touch the ledger; XP is only debited when an admin explicitly approves the request.
 :::
