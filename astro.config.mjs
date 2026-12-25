@@ -54,6 +54,15 @@ export default defineConfig({
 					],
 				},
 				{
+					label: 'Open Minds Society (OMS)',
+					items: [
+						{ label: 'OMS in Plain Words', slug: 'oms/overview' },
+						{ label: 'How a Season Works', slug: 'oms/how-a-season-works' },
+						{ label: 'Season 1 PRD & Issues', slug: 'oms/season-1-prd' },
+						{ label: 'Data Model & API', slug: 'oms/data-model' },
+					],
+				},
+				{
 					label: 'Reference',
 					items: [
 						{ label: 'API', slug: 'reference/api' },
